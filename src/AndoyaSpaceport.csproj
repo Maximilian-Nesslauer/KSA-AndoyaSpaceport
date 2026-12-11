@@ -5,7 +5,9 @@
     Light and its shader has no emissive term (StaticObject.frag), so the mod adds the light instances of the lamp
     heads itself, in a postfix of StaticObject.UpdateRenderData. It also draws the site into the sun shadow map
     (SiteShadows.cs), because the game draws no static object there; the vertex shader of that pass is
-    StaticObjectShadowCSM.vert, which make_site_mod.py copies into the mod folder.
+    StaticObjectShadowCSM.vert, which make_site_mod.py copies into the mod folder. LaunchPadExclusionZones.cs keeps the
+    game from stopping at load with ground clutter on, because the site is the seventh launch pad of Earth and the game
+    has ground clutter exclusion zones for six.
 
     Build:  dotnet build -c Release -maxcpucount:4 -nologo [-p:KsaDir=<folder>] [-p:StarMapDir=<folder>]
             [-p:DeployDir=<folder>] [-p:ShadowProfile=true]

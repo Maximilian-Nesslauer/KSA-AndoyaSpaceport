@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.1.2
+
+- Fix the game stopping while it loads with ground clutter on in KSA 2026.12.7.6067. The game has ground clutter exclusion zones for six launch pads on a planet, the six stock pads use all of them, and the site is the seventh launch pad of Earth. The code part of the mod now fills the six zones of the stock pads and skips the site instead of stopping. This needs StarMap; without StarMap, turn off ground clutter.
+- Add a ground station to the site with the range of the stock launch pads, so an uncrewed vehicle on the pad has a signal.
+- Mark the mod as compatible with KSA 2026.12.7.6067.
+
 ## 1.1.1
 
 - Mark the mod as compatible with KSA 2026.11.25.5949. No functional changes.
