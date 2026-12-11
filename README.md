@@ -4,7 +4,7 @@ A launch site for [Kitten Space Agency](https://ahwoo.com/app/100000/kitten-spac
 
 ## Compatibility
 
-Validated against KSA build version **2026.11.25.5949**.
+Validated against KSA build version **2026.12.7.6067**.
 
 [![Watch the Prisma launch video](https://img.youtube.com/vi/jkoOCArH9X4/maxresdefault.jpg)](https://youtu.be/jkoOCArH9X4)
 
@@ -19,6 +19,7 @@ Validated against KSA build version **2026.11.25.5949**.
 - Lamps that light the pad at night and fade in when the sun sinks below 8 degrees.
 - Sun shadows of the whole site when the vessel shadows are on in the graphics settings. The game draws no shadows for launch sites, so the mod adds them.
 - A kitten can walk the tower stairs and the open flame trench.
+- A ground station with the range of the stock launch pads, so an uncrewed vehicle on the pad has a signal.
 
 ![Night at the site](images/listing/night.jpg)
 
@@ -30,7 +31,7 @@ The layout of the pad and the tank farm follows public aerial pictures; the othe
 
 ## Install
 
-The launch site works with the base game. For pad lamps and site shadows, install [StarMap](https://github.com/StarMapLoader/StarMap).
+Install [StarMap](https://github.com/StarMapLoader/StarMap) too. KSA has ground clutter exclusion zones for six launch pads on a planet, and the six stock pads use all of them. Andoya Spaceport is the seventh launch pad of Earth, so the code part of the mod lets the game skip the zone for it; without that code, the game stops while it loads when ground clutter is on. The code part also adds the pad lamps and the site shadows. Without StarMap, turn off ground clutter in the graphics settings.
 
 - Borea: install Andoya Spaceport from the content list.
 - By hand: copy `AndoyaSpaceport` from the release zip into `Documents/My Games/Kitten Space Agency/mods/` and enable it.

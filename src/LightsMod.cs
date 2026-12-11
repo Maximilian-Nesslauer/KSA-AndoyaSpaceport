@@ -16,6 +16,7 @@ namespace AndoyaSpaceport;
 /// ClusteredLightSystem.CreateLightInstance, as LightModule.UpdateRenderData does for a part.
 /// The lights fade in when the sun is lower than a few degrees above the horizon at the site.
 /// The same postfix gives SiteShadows the site frame, which draws the site into the sun shadow map.
+/// The mod also installs LaunchPadExclusionZones, which lets Earth have more launch sites than clutter exclusion zones.
 /// </summary>
 [StarMapMod]
 public sealed class LightsMod
@@ -103,9 +104,20 @@ public sealed class LightsMod
     // Every Harmony type is in this method, so a 0Harmony that cannot load fails only here.
     private static void Install()
     {
+        Harmony harmony = new Harmony("AndoyaSpaceport");
+        // The site is the seventh launch pad of Earth, so without this patch the game stops at load when ground
+        // clutter is on. A fault here must not stop the lamps and the shadows.
+        try
+        {
+            LaunchPadExclusionZones.Install(harmony, Log);
+            Log("[AndoyaSpaceport clutter] launch pad exclusion zones installed.");
+        }
+        catch (Exception e)
+        {
+            Log("[AndoyaSpaceport clutter] FAILED to install, the game can stop at load when ground clutter is on: " + e);
+        }
         MethodInfo target = typeof(StaticObject).GetMethod(nameof(StaticObject.UpdateRenderData))!;
         MethodInfo postfix = typeof(LightsMod).GetMethod(nameof(UpdatePostfix), BindingFlags.NonPublic | BindingFlags.Static)!;
-        Harmony harmony = new Harmony("AndoyaSpaceport");
         harmony.Patch(target, postfix: new HarmonyMethod(postfix));
         _installed = true;
         Log("[AndoyaSpaceport lights] installed.");

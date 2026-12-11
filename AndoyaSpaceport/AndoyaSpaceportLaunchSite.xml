@@ -2,6 +2,7 @@
 <!--
   Andoya Spaceport: adds the launch site to Earth. This file patches the stock Earth row: Modify="Extend" adds the
   Landmark to the Locations list and a terrain decal to the terrain Modifiers, and keeps every stock entry.
+  The GroundStation has the range power of the stock launch pads, so a vehicle on the pad has a signal.
 
   The site stands at the water of the game coast, about 1.5 km west-north-west of the real pad, because the game
   terrain at the real coordinates is a hillside. The decal is flat inside Radius x (1 - SmoothFactor), here 116.3 m,
@@ -15,6 +16,9 @@
         <Latitude Degrees="69.11498" />
         <Longitude Degrees="15.55666" />
         <StaticObject Ref="AndoyaSpaceport_Prefab_Pad" />
+        <GroundStation>
+          <RangePower Km="250000000" />
+        </GroundStation>
       </Landmark>
     </Locations>
     <Terrain Modify="Patch">
