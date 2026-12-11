@@ -42,6 +42,16 @@ public sealed class LightsMod
     [StarMapAllModsLoaded]
     public void OnAllModsLoaded()
     {
+        // The site is the seventh launch pad of Earth, so without this patch the game stops at load when ground
+        // clutter is on. It goes first and on its own, because neither the lamps nor the shadows may stop it.
+        try
+        {
+            InstallClutter();
+        }
+        catch (Exception e)
+        {
+            Log("[AndoyaSpaceport clutter] FAILED to install, the game can stop at load when ground clutter is on: " + e);
+        }
         try
         {
             Load();
@@ -101,21 +111,16 @@ public sealed class LightsMod
         Log("[AndoyaSpaceport lights] " + Lamps.Count + " lamps loaded.");
     }
 
-    // Every Harmony type is in this method, so a 0Harmony that cannot load fails only here.
+    // InstallClutter and Install hold every Harmony type, so a 0Harmony that cannot load fails only in them.
+    private static void InstallClutter()
+    {
+        if (LaunchPadExclusionZones.Install(new Harmony("AndoyaSpaceport.clutter"), Log))
+            Log("[AndoyaSpaceport clutter] launch pad exclusion zones installed.");
+    }
+
     private static void Install()
     {
         Harmony harmony = new Harmony("AndoyaSpaceport");
-        // The site is the seventh launch pad of Earth, so without this patch the game stops at load when ground
-        // clutter is on. A fault here must not stop the lamps and the shadows.
-        try
-        {
-            LaunchPadExclusionZones.Install(harmony, Log);
-            Log("[AndoyaSpaceport clutter] launch pad exclusion zones installed.");
-        }
-        catch (Exception e)
-        {
-            Log("[AndoyaSpaceport clutter] FAILED to install, the game can stop at load when ground clutter is on: " + e);
-        }
         MethodInfo target = typeof(StaticObject).GetMethod(nameof(StaticObject.UpdateRenderData))!;
         MethodInfo postfix = typeof(LightsMod).GetMethod(nameof(UpdatePostfix), BindingFlags.NonPublic | BindingFlags.Static)!;
         harmony.Patch(target, postfix: new HarmonyMethod(postfix));

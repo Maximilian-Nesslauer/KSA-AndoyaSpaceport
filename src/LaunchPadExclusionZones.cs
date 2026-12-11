@@ -23,9 +23,14 @@ internal static class LaunchPadExclusionZones
 
     private static Action<string> _log = _ => { };
     private static bool _warned;
+    private static bool _patched;
 
-    internal static void Install(Harmony harmony, Action<string> log)
+    // Patches once per process and returns false when the patch is already in place, so a second call of the mod
+    // hooks does not add a second copy of the prefix.
+    internal static bool Install(Harmony harmony, Action<string> log)
     {
+        if (_patched)
+            return false;
         _log = log;
         // The constant is copied into this assembly at build time, so a game build with another zone count would
         // make the fill write past the array or leave zones unset.
@@ -34,6 +39,8 @@ internal static class LaunchPadExclusionZones
             throw new InvalidOperationException("The game has " + runtimeCount + " launch pad exclusion zones, this build expects " + ZoneCount + ".");
         harmony.Patch(AccessTools.Method(typeof(GroundClutterPlacementData), "PopulateLaunchPadExclusionZones"),
             prefix: new HarmonyMethod(typeof(LaunchPadExclusionZones), nameof(Prefix)));
+        _patched = true;
+        return true;
     }
 
     // Harmony gives the private field GroundClutterPlacementData._celestial as ____celestial. The game calls this once
