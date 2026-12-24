@@ -53,7 +53,6 @@ internal static class SiteShadows
 
     private static VkPipeline _pipeline;
     private static VkPipelineLayout _pipelineLayout;
-    private static CascadedShadowSystem? _pipelineCsm;
     private static VkPipeline _pipelineStaticPrePass;
     private static bool _pipelineFailed;
     private static int _faults;
@@ -231,15 +230,16 @@ internal static class SiteShadows
         return MathF.Abs(c.X) - rx <= 1f && MathF.Abs(c.Y) - ry <= 1f && c.Z - rz <= 1f;
     }
 
-    // The pipeline depends on the descriptor set layout and the render target of the cascades, which
-    // Program.RebuildShadowRenderers replaces, and on the shaders and settings that Program.RebuildRenderer reloads,
-    // which StaticObjectRenderer.Rebuild marks with a new pre-pass pipeline. Both rebuilds run while the device is
-    // idle, so the old pipeline is no longer in use when the first frame after them builds a new one.
+    // Program.RebuildRenderer reloads the shaders and settings that the pipeline depends on, and
+    // StaticObjectRenderer.Rebuild marks that with a new pre-pass pipeline. The rebuild runs while the device is idle,
+    // so the old pipeline is no longer in use when the first frame after it builds a new one. A new size of the shadow
+    // map (CascadedShadowSystem.ApplyResolution) needs no new pipeline: the cascade system, its descriptor set layout
+    // and its depth format stay, and the viewport and the scissor are dynamic.
     // A fault while the pipeline is built switches the shadows off until the game ends, because a retry would throw again
     // in every cascade of every frame. ModLibrary.Get throws for a missing shader Id instead of returning null.
     private static bool EnsurePipeline(CascadedShadowSystem csm)
     {
-        if (_pipeline.VkHandle != 0 && ReferenceEquals(csm, _pipelineCsm) && _pipelineStaticPrePass.VkHandle == StaticObjectRenderer.PrePassPipeline.VkHandle)
+        if (_pipeline.VkHandle != 0 && _pipelineStaticPrePass.VkHandle == StaticObjectRenderer.PrePassPipeline.VkHandle)
             return true;
         try
         {
@@ -286,10 +286,17 @@ internal static class SiteShadows
         // DepthData.VertexInput holds native memory that only PartModelRenderer.DepthData.Dispose frees, which
         // Program.Dispose calls when the game ends, so it is valid whenever a cascade pass builds this pipeline.
         VkPipelineRasterizationStateCreateInfo rasterization = PartModelRenderer.DepthData.CreateRasterizationStateCreateInfo();
-        VkDynamicState* dynamicStates = stackalloc VkDynamicState[1] { VkDynamicState.DepthBias };
+        // CascadedShadowSystem.BeginCascade sets the viewport and the scissor for all pipelines of the cascade pass. A
+        // pipeline with a fixed viewport would leave them undefined for the splines, which the game draws after the site.
+        VkDynamicState* dynamicStates = stackalloc VkDynamicState[3]
+        {
+            VkDynamicState.DepthBias,
+            VkDynamicState.Viewport,
+            VkDynamicState.Scissor
+        };
         VkPipelineDynamicStateCreateInfo dynamicState = new VkPipelineDynamicStateCreateInfo
         {
-            DynamicStateCount = 1,
+            DynamicStateCount = 3,
             DynamicStates = dynamicStates
         };
         VkGraphicsPipelineCreateInfo info = new VkGraphicsPipelineCreateInfo
@@ -312,7 +319,6 @@ internal static class SiteShadows
             _log("[AndoyaSpaceport shadows] the shadow pipeline failed to build, no shadows.");
             return false;
         }
-        _pipelineCsm = csm;
         _pipelineStaticPrePass = StaticObjectRenderer.PrePassPipeline;
         _log("[AndoyaSpaceport shadows] shadow pipeline built.");
         return true;

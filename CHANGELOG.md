@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.1.3
+
+- Draw the shadows of the site in the same way as KSA 2026.12.16.6121, which now sets the size of the sun shadow map while it draws. The shadows of the site stay right when that size is changed in the shadow debug window of the running game. Nothing else changes, and 1.1.2 works on this game build too.
+- Mark the mod as compatible with KSA 2026.12.16.6121.
+
 ## 1.1.2
 
 - Fix the game stopping while it loads with ground clutter on in KSA 2026.12.7.6067. The game has ground clutter exclusion zones for six launch pads on a planet, the six stock pads use all of them, and the site is the seventh launch pad of Earth. The code part of the mod now fills the six zones of the stock pads and skips the site instead of stopping. This needs StarMap; without StarMap, turn off ground clutter.
